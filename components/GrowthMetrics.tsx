@@ -9,7 +9,30 @@ export function measurementConsent(){try{return localStorage.getItem(KEY)}catch{
 export function trackGrowth(kind:'view'|'cta',testId='',variant=''){
  if(measurementConsent()!=='granted'||!publicRoute(location.pathname))return Promise.resolve();const u=new URL(location.href);return fetch('/api/growth-events',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',keepalive:true,body:JSON.stringify({kind,path:location.pathname,eventId:crypto.randomUUID(),source:u.searchParams.get('utm_source')||'',campaign:u.searchParams.get('utm_campaign')||'',testId,variant})}).then(()=>{},()=>{});
 }
-export function GrowthCTA({href,children}:{href:string;children:React.ReactNode}){const [target,setTarget]=useState(href);useEffect(()=>{setTarget(growthLink(href,location.href));fetch('/api/growth-public',{cache:'no-store'}).then(r=>r.json()).then(v=>{const test=(v.tests||[]).find((t:any)=>t.status==='active')||(v.tests||[]).find((t:any)=>t.status==='completed'&&t.winner);if(test)setTarget(growthLink('/decouvrir/'+test.id,location.href))}).catch(()=>{});},[href]);return <a className="gr-button" data-growth-cta href={target}>{children}</a>;}
+export function GrowthCTA({href, children, applyExperiment = true}: {
+ href: string;
+ children: React.ReactNode;
+ applyExperiment?: boolean;
+}) {
+ const [target, setTarget] = useState(href);
+ useEffect(() => {
+  setTarget(growthLink(href, location.href));
+  if (!applyExperiment) return;
+
+  const request = new AbortController();
+  fetch('/api/growth-public', {cache: 'no-store', signal: request.signal})
+   .then(response => response.json())
+   .then(value => {
+    const tests = value.tests || [];
+    const test = tests.find((item: any) => item.status === 'active') ||
+     tests.find((item: any) => item.status === 'completed' && item.winner);
+    if (test && !request.signal.aborted) setTarget(growthLink('/decouvrir/' + test.id, location.href));
+   })
+   .catch(() => {});
+  return () => request.abort();
+ }, [href, applyExperiment]);
+ return <a className="gr-button" data-growth-cta href={target}>{children}</a>;
+}
 export default function GrowthMetrics(){const pathname=usePathname();const [consent,setConsent]=useState<string|null>('pending'),[opened,setOpened]=useState(false);const allowed=!!publicRoute(pathname||'');
  useEffect(()=>{const refresh=()=>setConsent(measurementConsent());refresh();window.addEventListener(CHANGE,refresh);return()=>window.removeEventListener(CHANGE,refresh)},[]);
  useEffect(()=>{if(consent!=='granted'||!allowed||pathname?.startsWith('/decouvrir/'))return;const token=pathname+location.search;const w=window as Window&{__ygSeen?:string};if(w.__ygSeen!==token){w.__ygSeen=token;trackGrowth('view');}},[consent,allowed,pathname]);
