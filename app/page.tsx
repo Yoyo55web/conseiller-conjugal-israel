@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import HomeV2 from "./_components/HomeV2";
 import { buildMetadata } from "./_seo/metadata";
+import { personJsonLd, websiteJsonLd, serviceJsonLd, structuredDataJson } from "@/lib/public-seo";
 
 export const metadata: Metadata = buildMetadata({
   title: "Conseiller conjugal en Israël – Netanya & visio",
@@ -9,24 +10,16 @@ export const metadata: Metadata = buildMetadata({
   pathname: "/",
 });
 
-const personJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Person",
-  name: "Yoni Berrebi",
-  jobTitle: "Conseiller conjugal",
-  url: "https://www.conseiller-conjugal-israel.com/qui-sommes-nous",
-  telephone: "+972585360510",
-  email: "info@conseiller-conjugal-israel.com",
-  knowsLanguage: ["fr"],
-};
 
 export default function Page() {
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredDataJson(websiteJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredDataJson(serviceJsonLd) }} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(personJsonLd).replace(/</g, "\\u003c"),
+          __html: structuredDataJson(personJsonLd),
         }}
       />
       <HomeV2 />
