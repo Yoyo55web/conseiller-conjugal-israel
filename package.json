@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:seo": "node --experimental-strip-types --test tests/public-seo.test.mjs"
   },
   "dependencies": {
     "@hebcal/core": "^6.9.2",
