@@ -3,7 +3,8 @@ import {getStripe} from './stripe';
 import {financialPeriod,collectFinancialSummary} from './stripe-financial-summary.mjs';
 export function financialFailureCode(error:unknown){
  const e=error as {message?:string;statusCode?:number};
- if(e?.statusCode===401||e?.statusCode===403)return 'STRIPE_READ_DENIED';
+ if(e?.statusCode===401)return 'STRIPE_AUTH_REJECTED';
+ if(e?.statusCode===403)return 'STRIPE_READ_DENIED';
  if(e?.statusCode===429)return 'STRIPE_RATE_LIMIT';
  return ['FINANCIAL_LIVE_ONLY','FINANCIAL_ACCOUNT','FINANCIAL_DATES','FINANCIAL_INCOMPLETE','FINANCIAL_PAGE','FINANCIAL_AMOUNT','FINANCIAL_TRANSACTION','FINANCIAL_SCOPE','FINANCIAL_DEADLINE'].includes(e?.message||'')?e.message!:'STRIPE_READ_UNAVAILABLE';
 }
